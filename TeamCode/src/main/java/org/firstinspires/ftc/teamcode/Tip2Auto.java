@@ -16,6 +16,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.loaderDown;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.lowerLoader;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.raiseLoader;
+import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.robotPose;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.setIntakePower;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.shootBalls;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.spinUpLauncher;
@@ -63,19 +64,21 @@ public class Tip2Auto extends LinearOpMode {
         return sequential(
                 follow(follower, shoot1())
                         .with(spinUpLauncher),
-                shootBalls(4),
+                shootBalls(4).then(setIntakePower(0)),
 
                 follow(follower, intakeCorner())
+                        .with(lowerLoader)
                         .with(setIntakePower(1)),
                 follow(follower, shootCorner())
+                        .with(raiseLoader)
                         .with(spinUpLauncher),
-                shootBalls(4),
+                shootBalls(4).then(setIntakePower(0)),
 
                 follow(follower, intakeFlower1())
                         .with(lowerLoader)
                         .with(setIntakePower(1)),
                 follow(follower, shootFlower1())
-                        .with(raiseLoader)
+                                        .with(raiseLoader)
                         .with(spinUpLauncher),
                 shootBalls(4),
 
@@ -92,6 +95,9 @@ public class Tip2Auto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        launcher = new KestrelLauncherNoTurret();
+        launcher.init(hardwareMap);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -101,8 +107,11 @@ public class Tip2Auto extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
+            robotPose = follower.pose();
             follower.update();
             Scheduler.execute();
+            launcher.setTarget(red);
+            launcher.update();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());

@@ -21,7 +21,9 @@ public class KestrelLauncherNoTurret {
     static DcMotorEx motorIntake;
     static Servo servoGate;
     static Servo servoLoader;
-    public static double launcher_p = 0, launcher_f = 0; // TODO tune ts
+    public static double launcher_p = 232.0, launcher_f = 15.0; // TODO tune ts
+    public static double gateOpen = 0.8, gateClosed = 0.55;
+    public static double loaderUp = 0.9, loaderDown = 0.53;
     public static Pose robotPose;
 
     static int shotsRemaining = 0;
@@ -35,7 +37,7 @@ public class KestrelLauncherNoTurret {
         servoLoader = hwMap.get(Servo.class, "loader");
 
 
-        motorLaunch.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorLaunch.setDirection(DcMotorSimple.Direction.REVERSE);
         motorIntake.setDirection(DcMotorSimple.Direction.FORWARD);
 
         motorLaunch.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -55,7 +57,7 @@ public class KestrelLauncherNoTurret {
 
     double targetDistance = 0;
     double targetHeading = 0;
-    static double targetVelocity = 0;
+    public static double targetVelocity = 0;
     public static double headingError = 0, velocityError = 0;
     boolean red = true;
     public void setTarget(boolean Red) {
@@ -77,14 +79,14 @@ public class KestrelLauncherNoTurret {
         }
 
         targetDistance = calculateDistance(currentTarget.x(), currentTarget.y(), stephenPose.x(), stephenPose.y());
-        targetHeading = normalizeAngle(Math.toDegrees(Math.atan2(currentTarget.y() - stephenPose.y(),  currentTarget.x() - stephenPose.x())));
+        targetHeading = normalizeAngle(Math.toDegrees(Math.atan2(currentTarget.y() - stephenPose.y(),  currentTarget.x() - stephenPose.x())) - 180);
 
         motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
-        targetVelocity = 0;//distance * 2; // TODO tune ts equation
+        //targetVelocity = 0;//distance * 2; // TODO tune ts equation
 
-        headingError = determineRotationDirection(robotPose.heading(), targetHeading);
+        headingError = determineRotationDirection(Math.toDegrees(robotPose.heading()), targetHeading);
         velocityError = targetVelocity - motorLaunch.getVelocity();
     }
 
@@ -157,7 +159,8 @@ public class KestrelLauncherNoTurret {
     public static void setIntake(double power) {motorIntake.setPower(power);}
 
 // GATE SERVO
-    public static double gateOpen = 0, gateClosed = 0.5;
+
+
     public static void openGate() {servoGate.setPosition(gateOpen);}
     public static void closeGate() {servoGate.setPosition(gateClosed);}
 
@@ -165,7 +168,6 @@ public class KestrelLauncherNoTurret {
     public static void setGate(double pose) {servoGate.setPosition(pose);}
 
 // LOADER
-    public static double loaderUp = 0.2, loaderDown = 0.5;
     public static void setLoader(boolean down) {servoLoader.setPosition(down ? loaderDown : loaderUp);}
     public static void setLoader(double pose) {servoLoader.setPosition(pose);}
 

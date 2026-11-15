@@ -3,9 +3,11 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -19,9 +21,12 @@ public class FalconsTeleOpNoTurret extends OpMode {
     HeadingPIDF headingPIDF;
     public static boolean isShooting, red;
     double launchVelocity = 0;
+    public static double heading_p = 0.00180, heading_i = 0.0, heading_d = 0.00019, heading_f = 0.0900;
     public static double closeVelocity = 1500, farVelocity = 2000;
     public static Pose stephenPose = new Pose(0,0);
-    public static PIDFCoefficients headingPIDFCoefficients = new PIDFCoefficients(0,0,0,0);
+    //public static PIDFCoefficients headingPIDFCoefficients = new PIDFCoefficients(0,0,0,0);
+    double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001};
+    int stepIndex;
 
     FtcDashboard dashboard = FtcDashboard.getInstance();
     Telemetry dashboardTelemetry = dashboard.getTelemetry();
@@ -38,23 +43,45 @@ public class FalconsTeleOpNoTurret extends OpMode {
 
     @Override
     public void loop() {
-
+        //headingPIDFCoefficients = new PIDFCoefficients(headingPIDFCoefficients);
         stephenPose = follower.pose();
         KestrelLauncherNoTurret.robotPose = stephenPose;
-        headingPIDF.setCoefficients(headingPIDFCoefficients);
+        headingPIDF.setCoefficients(new PIDFCoefficients(heading_p, heading_i, heading_d,heading_f));
+        /*
+        if (gamepad1.yWasPressed()) {
+            stepIndex = (stepIndex +1) % stepSizes.length;
+        }
+        if (gamepad1.dpadUpWasPressed()) {
+            heading_p += stepSizes[stepIndex];
+            //KestrelLauncherNoTurret.launcher_f += stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadDownWasPressed()) {
+            heading_p -= stepSizes[stepIndex];
+            //KestrelLauncherNoTurret.launcher_f -= stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadRightWasPressed()) {
+            heading_d += stepSizes[stepIndex];
+            //KestrelLauncherNoTurret.launcher_p += stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadLeftWasPressed()) {
+            heading_d -= stepSizes[stepIndex];
+            //KestrelLauncherNoTurret.launcher_p -= stepSizes[stepIndex];
+        }*/
+
+
 
     // DRIVING
-        /*ManualDrive.driveOrHold(
+        ManualDrive.driveOrHold(
                 follower,
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 gamepad1.left_trigger_pressed ? headingPIDF.calculate(KestrelLauncherNoTurret.headingError) : -gamepad1.right_stick_x
-        );*/
-        follower.manual(
+        );
+        /*follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 gamepad1.left_trigger_pressed ? headingPIDF.calculate(KestrelLauncherNoTurret.headingError) : -gamepad1.right_stick_x
-        );
+        );*/
 
         stephenPose = follower.pose();
         KestrelLauncherNoTurret.robotPose = stephenPose;
@@ -77,7 +104,7 @@ public class FalconsTeleOpNoTurret extends OpMode {
         }
 
     // LAUNCHER
-        KestrelLauncherNoTurret.setGate(gamepad1.right_trigger_pressed || gamepad2.right_trigger_pressed);
+        KestrelLauncherNoTurret.setGate(gamepad1.right_trigger_pressed || gamepad2.right_trigger_pressed || gamepad2.right_bumper);
 
         launcher.setTarget(red);
         launcher.update();
@@ -87,11 +114,15 @@ public class FalconsTeleOpNoTurret extends OpMode {
         } else if (gamepad1.b || gamepad2.b) {
             launchVelocity = farVelocity;
         } else {
-            KestrelLauncherNoTurret.setLauncher(isShooting);
+            //KestrelLauncherNoTurret.setLauncher(isShooting);
+            launchVelocity = 0;
         }
+        KestrelLauncherNoTurret.targetVelocity = launchVelocity;
+        KestrelLauncherNoTurret.setLauncher(launchVelocity);
+        //KestrelLauncherNoTurret.motorLaunch.setVelocity(launchVelocity);
+        //KestrelLauncherNoTurret.motorLaunch.setPower(gamepad1.a ? 1:0);
 
-
-    // LOADER
+        // LOADER
         KestrelLauncherNoTurret.setLoader(gamepad1.x || gamepad2.x);
 
     // TELEMETRY
@@ -99,9 +130,19 @@ public class FalconsTeleOpNoTurret extends OpMode {
         telemetry.addData("Y", stephenPose.y());
         telemetry.addData("Heading", Math.toDegrees(stephenPose.heading()));
         telemetry.addLine();
+        /*telemetry.addData("stepSize", "%.4f (X/Y)", stepSizes[stepIndex]);
+        //telemetry.addData("P", "%.4f (Dpad U/D)", KestrelLauncherNoTurret.launcher_p);
+        //telemetry.addData("F","%.4f (Dpad L/R)", KestrelLauncherNoTurret.launcher_f);
+        telemetry.addData("P", "%.4f (Dpad U/D)", heading_p);
+        telemetry.addData("D","%.4f (Dpad L/R)", heading_d);
+        telemetry.addData("F", "%.4f (Dpad U/D)", heading_f);
+        telemetry.addData("pidf", "%.4f, %.4f,%.4f,%.4f",headingPIDF.kP, headingPIDF.kI,headingPIDF.kD,headingPIDF.kF);
+        //telemetry.addData("pidf", KestrelLauncherNoTurret.motorLaunch.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
+        telemetry.addLine();*/
         launcher.addTelemetry(telemetry);
 
         dashboardTelemetry.addData("Pose", stephenPose);
+        dashboardTelemetry.addData("H", Math.toDegrees(stephenPose.heading()));
         launcher.addDashboardTelemetry(dashboardTelemetry);
 
     // UPDATE
