@@ -20,6 +20,7 @@ import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.robotPose;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.setIntakePower;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.shootBalls;
 import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.spinUpLauncher;
+import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.wait67;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -66,30 +67,35 @@ public class Tip2Auto extends LinearOpMode {
                         .with(spinUpLauncher),
                 shootBalls(4).then(setIntakePower(0)),
 
-                follow(follower, intakeCorner())
-                        .with(lowerLoader)
-                        .with(setIntakePower(1)),
+                follow(follower, park2())
+
+                /*follow(follower, intakeCorner())
+                        //.with(lowerLoader)
+                        .with(setIntakePower(1))
+                        .then(wait67(2)),
                 follow(follower, shootCorner())
-                        .with(raiseLoader)
+                        //.with(raiseLoader)
                         .with(spinUpLauncher),
                 shootBalls(4).then(setIntakePower(0)),
 
                 follow(follower, intakeFlower1())
-                        .with(lowerLoader)
-                        .with(setIntakePower(1)),
+                        //.with(lowerLoader)
+                        .with(setIntakePower(1))
+                        .then(wait67(2)),
                 follow(follower, shootFlower1())
-                                        .with(raiseLoader)
+                        //.with(raiseLoader)
                         .with(spinUpLauncher),
                 shootBalls(4),
 
                 follow(follower, intakeFlower2())
-                        .with(lowerLoader)
-                        .with(setIntakePower(1)),
+                        //.with(lowerLoader)
+                        .with(setIntakePower(1))
+                        .then(wait67(2)),
                 follow(follower, shootFlower2())
-                        .with(raiseLoader)
+                        //.with(raiseLoader)
                         .with(spinUpLauncher),
                 shootBalls(4),
-                follow(follower, park())
+                follow(follower, park())*/
         );
     }
 
@@ -112,6 +118,8 @@ public class Tip2Auto extends LinearOpMode {
             Scheduler.execute();
             launcher.setTarget(red);
             launcher.update();
+            launcher.updateShooter();
+            FalconsTeleOpNoTurret.stephenPose = follower.pose();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -156,5 +164,8 @@ public class Tip2Auto extends LinearOpMode {
 
     public Path park() {
         return Paths.line(shootFlower2, park).reverseTangent();
+    }
+    public Path park2() {
+        return Paths.line(shoot1, park).reverseTangent();
     }
 }

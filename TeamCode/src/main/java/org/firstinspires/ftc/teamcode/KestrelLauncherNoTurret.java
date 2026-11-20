@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.teamcode.FalconsTeleOp.stephenPose;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
@@ -21,10 +20,11 @@ public class KestrelLauncherNoTurret {
     static DcMotorEx motorIntake;
     static Servo servoGate;
     static Servo servoLoader;
-    public static double launcher_p = 232.0, launcher_f = 15.0; // TODO tune ts
-    public static double gateOpen = 0.8, gateClosed = 0.55;
+    public static double launcher_p = 189.0, launcher_f = 15.0; // TODO tune ts
+    public static double gateOpen = 0.8, gateClosed = 0.59;
     public static double loaderUp = 0.9, loaderDown = 0.53;
-    public static Pose robotPose;
+    public static Pose robotPose = new Pose(0,0);
+
 
     static int shotsRemaining = 0;
 
@@ -57,7 +57,7 @@ public class KestrelLauncherNoTurret {
 
     double targetDistance = 0;
     double targetHeading = 0;
-    public static double targetVelocity = 0;
+    public static double targetVelocity = 1360;
     public static double headingError = 0, velocityError = 0;
     boolean red = true;
     public void setTarget(boolean Red) {
@@ -65,7 +65,7 @@ public class KestrelLauncherNoTurret {
     }
 
     public void update() {
-        if (stephenPose.y() < 71) {
+        if (robotPose.y() < 71) {
             blueTarget = new Pose (59, 51);
             redTarget = new Pose (83, 51);
         } else {
@@ -78,13 +78,13 @@ public class KestrelLauncherNoTurret {
             currentTarget = blueTarget;
         }
 
-        targetDistance = calculateDistance(currentTarget.x(), currentTarget.y(), stephenPose.x(), stephenPose.y());
-        targetHeading = normalizeAngle(Math.toDegrees(Math.atan2(currentTarget.y() - stephenPose.y(),  currentTarget.x() - stephenPose.x())) - 180);
+        targetDistance = calculateDistance(currentTarget.x(), currentTarget.y(), robotPose.x(), robotPose.y());
+        targetHeading = normalizeAngle(Math.toDegrees(Math.atan2(currentTarget.y() - robotPose.y(),  currentTarget.x() - robotPose.x())) - 180);
 
         motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
-        //targetVelocity = 0;//distance * 2; // TODO tune ts equation
+        targetVelocity = 1360;//distance * 2; // TODO tune ts equation
 
         headingError = determineRotationDirection(Math.toDegrees(robotPose.heading()), targetHeading);
         velocityError = targetVelocity - motorLaunch.getVelocity();
@@ -112,8 +112,8 @@ public class KestrelLauncherNoTurret {
             case LAUNCH:
                 if (shotsRemaining > 0) {
                     if (Math.abs(velocityError) < 100 && headingError < 10) {
-                        if (stateTimer.seconds() < 0.30) {
-                            setIntake(1);
+                        if (stateTimer.seconds() < 0.5) {
+                            setIntake(0.6);
                         } else {
                             shotsRemaining -= 1;
                             stateTimer.reset();
@@ -137,6 +137,11 @@ public class KestrelLauncherNoTurret {
     public static Command spinUpLauncher = Command.build()
                 .setStart(() -> setLauncher(true))
                 .setDone(() -> true);
+    public static Command spinUpLauncher(double velocity) {
+        return Command.build()
+                .setStart(() -> setLauncher(true))
+                .setDone(() -> true);
+    }
 
     public static Command setIntakePower(double power) {
         return Command.build()
@@ -150,6 +155,13 @@ public class KestrelLauncherNoTurret {
     public static Command lowerLoader = Command.build()
                 .setStart(() -> setLoader(true))
                 .setDone(() -> true);
+
+    static ElapsedTime timer = new ElapsedTime();
+    public static Command wait67(double time) {
+        return Command.build()
+                .setStart(() ->  timer.reset())
+                .setDone(() -> timer.seconds() >= time);
+    }
 
 // LAUNCHER
     public static void setLauncher(boolean isShooting) {motorLaunch.setVelocity(isShooting ? targetVelocity : 0);}
