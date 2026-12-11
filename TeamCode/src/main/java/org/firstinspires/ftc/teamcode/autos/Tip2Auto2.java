@@ -1,13 +1,12 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.robotPose;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.setIntakePower;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.shootBalls;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.spinUpLauncher;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.wait67;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.robotPose;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.shootBalls;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.spinUpLauncher;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.wait67;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -16,10 +15,11 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.FalconsTeleOpNoTurret;
+import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Tip2Auto2", group = "Autonomous")
@@ -51,7 +51,7 @@ public class Tip2Auto2 extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, shoot1())
-                        .with(spinUpLauncher(1360))
+                        .with(spinUpLauncher(2000))
                         .then(wait67(0.3)),
                 shootBalls(4),
 
@@ -64,7 +64,7 @@ public class Tip2Auto2 extends LinearOpMode {
                 follow(follower, shootFlower2())
                         //.with(raiseLoader)
                         .with(spinUpLauncher),
-                shootBalls(4).then(setIntakePower(0)),
+                shootBalls(4),
 
                 follow(follower, intakeFlower1())
                         //.with(lowerLoader)

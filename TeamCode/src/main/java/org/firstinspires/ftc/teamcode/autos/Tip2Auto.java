@@ -1,6 +1,5 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.autos;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -10,22 +9,19 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.loaderDown;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.lowerLoader;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.raiseLoader;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.robotPose;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.setIntakePower;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.shootBalls;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.spinUpLauncher;
-import static org.firstinspires.ftc.teamcode.KestrelLauncherNoTurret.wait67;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.robotPose;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setIntakePower;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.shootBalls;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.spinUpLauncher;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
 
+import org.firstinspires.ftc.teamcode.FalconsTeleOpNoTurret;
+import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Tip2Auto", group = "Autonomous")

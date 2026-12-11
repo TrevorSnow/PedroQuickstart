@@ -5,6 +5,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncher;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 //@Configurable
@@ -54,11 +55,11 @@ public class FalconsTeleOp extends OpMode {
 
     // INTAKE
         if (gamepad1.right_bumper || gamepad2.right_bumper) {
-            launcher.motorIntake.setPower(1);
+            KestrelLauncher.setIntake(1);
         } else if (gamepad1.left_bumper || gamepad2.left_bumper) {
-            launcher.motorIntake.setPower(-1);
+            KestrelLauncher.setIntake(-1);
         } else if (!launcher.isBusy()) {
-            launcher.motorIntake.setPower(0);
+            KestrelLauncher.setIntake(0);
         }
 
     // LAUNCHER
@@ -73,7 +74,7 @@ public class FalconsTeleOp extends OpMode {
 
         launcher.update(isShooting, launchVelocity, red);
         if (!turretTracking) {
-            launcher.motorTurret.setPower(gamepad2.right_stick_x);
+            //launcher.motorTurret.setPower(gamepad2.right_stick_x);
         }
 
 

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.mechanisms;
 
 import static org.firstinspires.ftc.teamcode.FalconsTeleOp.calculateDistance;
 import static org.firstinspires.ftc.teamcode.FalconsTeleOp.normalizeAngle;
@@ -15,7 +15,9 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class KestrelLauncher {
-    DcMotorEx motorLaunch, motorIntake, motorTurret;
+    DcMotorEx motorLaunch;
+    static DcMotorEx motorIntake;
+    DcMotorEx motorTurret;
     public static double launcher_p = 0, launcher_f = 0, turret_p = 0.005, turret_i = 0, turret_d = 0, turret_f = 0.01; // TODO tune ts
     HeadingPIDF headingPIDF;
     public static Pose robotPose;
@@ -103,6 +105,9 @@ public class KestrelLauncher {
         //    motorIntake.setPower(1);
         //}
     }
+
+    // INTAKE
+    public static void setIntake(double power) {motorIntake.setPower(power);}
 
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Target Pose", currentTarget);

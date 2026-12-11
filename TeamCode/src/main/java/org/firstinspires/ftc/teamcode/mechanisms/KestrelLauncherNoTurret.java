@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.mechanisms;
 
 
 import com.acmerobotics.dashboard.config.Config;
@@ -18,10 +18,10 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class KestrelLauncherNoTurret {
     static DcMotorEx motorLaunch;
     static DcMotorEx motorIntake;
-    static Servo servoGate;
+    public static Servo servoGate;
     static Servo servoLoader;
-    public static double launcher_p = 189.0, launcher_f = 15.0; // TODO tune ts
-    public static double gateOpen = 0.8, gateClosed = 0.59;
+    public static double launcher_p = 50.0, launcher_f = 13.0;
+    public static double gateOpen = 0.5, gateClosed = 0.5;
     public static double loaderUp = 0.9, loaderDown = 0.53;
     public static Pose robotPose = new Pose(0,0);
 
@@ -37,8 +37,8 @@ public class KestrelLauncherNoTurret {
         servoLoader = hwMap.get(Servo.class, "loader");
 
 
-        motorLaunch.setDirection(DcMotorSimple.Direction.REVERSE);
-        motorIntake.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorLaunch.setDirection(DcMotorSimple.Direction.FORWARD);
+        motorIntake.setDirection(DcMotorSimple.Direction.REVERSE);
 
         motorLaunch.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -57,7 +57,7 @@ public class KestrelLauncherNoTurret {
 
     double targetDistance = 0;
     double targetHeading = 0;
-    public static double targetVelocity = 1360;
+    public static double targetVelocity = 2200;
     public static double headingError = 0, velocityError = 0;
     boolean red = true;
     public void setTarget(boolean Red) {
@@ -84,13 +84,13 @@ public class KestrelLauncherNoTurret {
         motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
-        targetVelocity = 1360;//distance * 2; // TODO tune ts equation
+        targetVelocity = 2000;//distance * 2; // TODO tune ts equation
 
         headingError = determineRotationDirection(Math.toDegrees(robotPose.heading()), targetHeading);
         velocityError = targetVelocity - motorLaunch.getVelocity();
     }
 
-    private ElapsedTime stateTimer = new ElapsedTime();
+    private final ElapsedTime stateTimer = new ElapsedTime();
 
     private enum LaunchState {
         IDLE,
@@ -111,9 +111,9 @@ public class KestrelLauncherNoTurret {
                 break;
             case LAUNCH:
                 if (shotsRemaining > 0) {
-                    if (Math.abs(velocityError) < 100 && headingError < 10) {
-                        if (stateTimer.seconds() < 0.5) {
-                            setIntake(0.6);
+                    if (Math.abs(velocityError) < 100 && Math.abs(headingError) < 10) {
+                        if (stateTimer.seconds() < 0.3) {
+                            setIntake(0.7);
                         } else {
                             shotsRemaining -= 1;
                             stateTimer.reset();
@@ -128,9 +128,9 @@ public class KestrelLauncherNoTurret {
                 }
         }
     }
-    public static Command shootBalls(double balls) {
+    public static Command shootBalls(int balls) {
         return Command.build()
-                .setStart(() -> shotsRemaining = 4)
+                .setStart(() -> shotsRemaining = balls)
                 .setDone(() -> launchState == LaunchState.IDLE);
     }
 
@@ -139,7 +139,7 @@ public class KestrelLauncherNoTurret {
                 .setDone(() -> true);
     public static Command spinUpLauncher(double velocity) {
         return Command.build()
-                .setStart(() -> setLauncher(true))
+                .setStart(() -> setLauncher(velocity))
                 .setDone(() -> true);
     }
 
@@ -156,12 +156,11 @@ public class KestrelLauncherNoTurret {
                 .setStart(() -> setLoader(true))
                 .setDone(() -> true);
 
-    static ElapsedTime timer = new ElapsedTime();
-    public static Command wait67(double time) {
+    public static Command wait67(double seconds) {
+        final ElapsedTime waitTimer = new ElapsedTime();
         return Command.build()
-                .setStart(() ->  timer.reset())
-                .setDone(() -> timer.seconds() >= time);
-    }
+                .setStart(waitTimer::reset)
+                .setDone(() -> waitTimer.seconds() >= seconds);}
 
 // LAUNCHER
     public static void setLauncher(boolean isShooting) {motorLaunch.setVelocity(isShooting ? targetVelocity : 0);}
