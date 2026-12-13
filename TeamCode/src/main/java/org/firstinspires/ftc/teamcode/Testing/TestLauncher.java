@@ -15,7 +15,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 @TeleOp(name = "TestLauncher")
 public class TestLauncher extends OpMode {
     double[] stepSizes = {100.0, 10.0, 1.0, 0.1, 0.01};
-    double launcher_p = 50.0, launcher_f = 13.0;
+    double launcher_p = 60, launcher_f = 12.2;
     int stepIndex;
     DcMotorEx motorLaunch, motorIntake;
 
@@ -45,7 +45,7 @@ public class TestLauncher extends OpMode {
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
     }
 
-    double velocity, targetVelocity=2130, added = 0;
+    double velocity, targetVelocity=2000, added = 0;
     boolean toggle;
     @Override
     public void loop() {
@@ -71,7 +71,7 @@ public class TestLauncher extends OpMode {
 
         if (gamepad1.right_bumper || gamepad2.right_bumper) {
             if (toggle) {
-                motorIntake.setPower(0.9);
+                motorIntake.setPower(0.8);
                 added = 120;
             } else {
                 motorIntake.setPower(1);

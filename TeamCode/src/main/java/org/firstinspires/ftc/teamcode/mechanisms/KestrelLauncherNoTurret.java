@@ -1,6 +1,10 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.race;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
@@ -13,16 +17,17 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @Config
 public class KestrelLauncherNoTurret {
     static DcMotorEx motorLaunch;
     static DcMotorEx motorIntake;
     public static Servo servoGate;
-    static Servo servoLoader;
-    public static double launcher_p = 50.0, launcher_f = 13.0;
-    public static double gateOpen = 0.5, gateClosed = 0.5;
-    public static double loaderUp = 0.9, loaderDown = 0.53;
+    public static Servo servoLoader;
+    public static double launcher_p = 60, launcher_f = 12.2;
+    public static double gateOpen = 0.46, gateClosed = 0.64;
+    public static double loaderUp = 0.652, loaderDown = 0.222;
     public static Pose robotPose = new Pose(0,0);
 
 
@@ -55,9 +60,9 @@ public class KestrelLauncherNoTurret {
             redTarget = new Pose(83,91),
             currentTarget = new Pose(83,91);
 
-    double targetDistance = 0;
-    double targetHeading = 0;
-    public static double targetVelocity = 2200;
+    static double targetDistance = 0;
+    static double targetHeading = 0;
+    public static double targetVelocity = 2000;
     public static double headingError = 0, velocityError = 0;
     boolean red = true;
     public void setTarget(boolean Red) {
@@ -84,7 +89,9 @@ public class KestrelLauncherNoTurret {
         motorLaunch.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launcher_p, 0, 0, launcher_f));
 
-        targetVelocity = 2000;//distance * 2; // TODO tune ts equation
+        //targetVelocity = 2000;
+        targetVelocity = 33 * targetDistance + 500;
+        if (targetVelocity < 1500) {targetVelocity = 1500;}
 
         headingError = determineRotationDirection(Math.toDegrees(robotPose.heading()), targetHeading);
         velocityError = targetVelocity - motorLaunch.getVelocity();
@@ -98,7 +105,7 @@ public class KestrelLauncherNoTurret {
     }
     private static LaunchState launchState = LaunchState.IDLE;
 
-    public void updateShooter() {
+    public void updateShooter(double targetVelocity) {
         // For Auto
         switch(launchState) {
             case IDLE:
@@ -111,9 +118,9 @@ public class KestrelLauncherNoTurret {
                 break;
             case LAUNCH:
                 if (shotsRemaining > 0) {
-                    if (Math.abs(velocityError) < 100 && Math.abs(headingError) < 10) {
+                    if (Math.abs(targetVelocity - motorLaunch.getVelocity()) < 100) {//) && Math.abs(headingError) < 5) {
                         if (stateTimer.seconds() < 0.3) {
-                            setIntake(0.7);
+                            setIntake(0.6);
                         } else {
                             shotsRemaining -= 1;
                             stateTimer.reset();
@@ -162,12 +169,24 @@ public class KestrelLauncherNoTurret {
                 .setStart(waitTimer::reset)
                 .setDone(() -> waitTimer.seconds() >= seconds);}
 
+    public static Command waitForTip(KestrelLimelight limelight, double timeout) {
+        return race(
+                waitUntil(limelight::isGood),
+                waitMs(timeout*1000)
+        );
+    }
+
+    private boolean hiveTipped(KestrelLimelight limelight) {
+        return limelight.isGood() /* && your tip condition */;
+    }
+
 // LAUNCHER
     public static void setLauncher(boolean isShooting) {motorLaunch.setVelocity(isShooting ? targetVelocity : 0);}
     public static void setLauncher(double velocity) {motorLaunch.setVelocity(velocity);}
 
 // INTAKE
     public static void setIntake(double power) {motorIntake.setPower(power);}
+    public static double getIntakeCurrent() {return motorIntake.getCurrent(CurrentUnit.AMPS);}
 
 // GATE SERVO
 
@@ -182,13 +201,16 @@ public class KestrelLauncherNoTurret {
     public static void setLoader(boolean down) {servoLoader.setPosition(down ? loaderDown : loaderUp);}
     public static void setLoader(double pose) {servoLoader.setPosition(pose);}
 
-    public void addTelemetry(Telemetry telemetry) {
+    public static void addTelemetry(Telemetry telemetry) {
         telemetry.addData("Target Pose", currentTarget);
         telemetry.addData("Target Distance", targetDistance);
         telemetry.addData("Target Heading", targetHeading);
         telemetry.addLine();
         telemetry.addData("Launch target vel", targetVelocity);
         telemetry.addData("Launch actual vel", motorLaunch.getVelocity());
+        telemetry.addData("velocityError", velocityError);
+        telemetry.addData("current", motorIntake.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("shots remaining", shotsRemaining);
     }
     public void addDashboardTelemetry(Telemetry telemetry) {
         telemetry.addData("Target Pose", currentTarget);
