@@ -45,7 +45,7 @@ public class KestrelLauncherNoTurret {
         motorLaunch.setDirection(DcMotorSimple.Direction.FORWARD);
         motorIntake.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        motorLaunch.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        //motorLaunch.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         motorIntake.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
         motorLaunch.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
