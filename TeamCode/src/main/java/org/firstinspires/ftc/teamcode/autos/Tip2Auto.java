@@ -62,7 +62,7 @@ public class Tip2Auto extends LinearOpMode {
 
                 //follow(follower, park2())
 
-                follow(follower, intakeFlower2().with(foresightConfig.maxPathSpeed.at(0.8)))
+                follow(follower, intakeFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(lowerLoader)
                         .with(setIntakePower(1))
                         .then(wait67(2)),
@@ -70,7 +70,7 @@ public class Tip2Auto extends LinearOpMode {
                         .with(spinUpLauncher(launchVelocity)),
                 shootBalls(4),
 
-                follow(follower, intakeFlower1().with(foresightConfig.maxPathSpeed.at(0.5)))
+                follow(follower, intakeFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(setIntakePower(1))
                         .then(wait67(2)),
                 follow(follower, shootFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))

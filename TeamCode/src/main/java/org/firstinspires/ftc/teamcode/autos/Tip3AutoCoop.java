@@ -30,7 +30,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret;
 import org.firstinspires.ftc.teamcode.mechanisms.KestrelLimelight;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Tip3AutoCoop", group = "Autonomous", preselectTeleOp = "FalconsTeleOpNoTurret")
+@Autonomous(name = "Tip3AutoCoop", group = "Autonomous", preselectTeleOp = "FalconsTeleOp NT")
 public class Tip3AutoCoop extends LinearOpMode {
 
     private Follower follower;

@@ -63,8 +63,8 @@ public class Tip3AutoCoopClaude extends LinearOpMode {
     private final Pose shootCorner = poseFactory.of(29.6892, 22.0307, 230);
 
     // "close side" and "far side" from your flowchart
-    private final Pose closeSide = shootCorner;
-    private final Pose farSide = shootFlower2;
+    private final Pose closeSide = poseFactory.of(36,24,235);
+    private final Pose farSide = poseFactory.of(36,120,125);
 
     // intake poses
     private final Pose intakeFlower1 = poseFactory.of(46, 127, 90);
