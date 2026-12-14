@@ -123,7 +123,7 @@ public class FalconsTeleOpNoTurret extends OpMode {
         // DRIVING
             if (gamepad1.left_trigger_pressed){
                 if (!limelight.isGood()) angularVelocity = headingPIDF.calculate(headingError);
-                else angularVelocity = headingPIDF.calculate(-limelight.getTx());
+                else angularVelocity = headingPIDF.calculate(-limelight.getTx()); // TODO Add offset
             } else if (gamepad1.x) {
                 angularVelocity = headingPIDF.calculate(determineRotationDirection(Math.toDegrees(stephenPose.heading()), targetF.id * 90.0-90));
             } else {
