@@ -7,9 +7,11 @@ import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.raiseLoader;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.robotPose;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setIntakePower;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setLightColor;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.shootBalls;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.spinUpLauncher;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.wait67;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.waitForTip;
 import static org.firstinspires.ftc.teamcode.pedro.Constants.foresightConfig;
 
 import com.pedropathing.api.Paths;
@@ -25,6 +27,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.FalconsTeleOpNoTurret;
 import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret;
+import org.firstinspires.ftc.teamcode.mechanisms.KestrelLimelight;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Tip2Auto2", group = "Autonomous", preselectTeleOp = "FalconsTeleOpNoTurret")
@@ -32,7 +35,9 @@ public class Tip2Auto2 extends LinearOpMode {
 
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    boolean red = true;
+    KestrelLimelight limelight = new KestrelLimelight();
+
+    boolean red = true, parkSide = true;
 
     // POSES
     private final Pose start = poseFactory.of(40.0282, 8.9983, 270);
@@ -58,12 +63,27 @@ public class Tip2Auto2 extends LinearOpMode {
     private final Pose intakeCornerControl1 = poseFactory.of(31, 7.3, 0);
     private final Pose shootCornerStart = poseFactory.of(12.8207, 6.7939, 180);
     private final Pose shootCorner = shootFlower1;//poseFactory.of(29.6892, 22.0307, 230);
-    private final Pose park = poseFactory.of(11.4855, 93.955, -78.9152);
+    private final Pose shootCornerFailControl1 = poseFactory.of(13.59, 51.13, 0);
+    private final Pose shootCornerFail = shoot1;
+    private final Pose parkL = poseFactory.of(12.68,120, 90);
+    private final Pose parkR = poseFactory.of(12.68, 93, 90);
+    private Pose park = parkR;
+
 
     // Autonomous routine
 
     double launchVelocity = 2020;
-    public Command autoRoutine() {
+    boolean phase1Done = false, phase2Scheduled = false, hiveTipped = false;
+
+
+    private final Command decide = Command.build()
+            .setStart(() -> {
+                hiveTipped = limelight.isGood();
+                phase1Done = true;
+            })
+            .setDone(() -> true);
+
+    public Command autoRoutineStart() {
         return sequential(
                 follow(follower, shoot1())
                         .with(spinUpLauncher(launchVelocity)),
@@ -75,10 +95,45 @@ public class Tip2Auto2 extends LinearOpMode {
                         .then(wait67(1.7)),
                 follow(follower, shootCorner().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(spinUpLauncher(launchVelocity))
-                        .then(wait67(0.3)),
+                        .then(wait67(1))
+                        .then(decide)
+            );
+    }
+
+    public Command autoRoutineHiveTipped() {
+        return sequential(
+
                 shootBalls(4),
 
                 follow(follower, intakeFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
+                        .with(lowerLoader)
+                        .with(setIntakePower(1))
+                        .then(wait67(1.7)),
+                follow(follower, shootFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
+                        .with(spinUpLauncher(launchVelocity))
+                        .with(raiseLoader),
+                shootBalls(4),
+
+                follow(follower, intakeFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))
+                        .with(setIntakePower(1))
+                        .with(lowerLoader)
+                        .then(wait67(1.7)),
+                follow(follower, shootFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))
+                        .with(raiseLoader)
+                        .with(spinUpLauncher(launchVelocity))
+                        .then(wait67(0.3)),
+                shootBalls(4),
+
+                follow(follower, park())
+        );
+    }
+
+    public Command autoRoutineNoTip() {
+        return sequential(
+                follow(follower, shootCornerFail()),
+                shootBalls(4),
+
+                follow(follower, intakeFlower2Fail().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(lowerLoader)
                         .with(setIntakePower(1))
                         .then(wait67(1.7)),
@@ -105,14 +160,33 @@ public class Tip2Auto2 extends LinearOpMode {
     public void runOpMode() {
         KestrelLauncherNoTurret launcher = new KestrelLauncherNoTurret();
         launcher.init(hardwareMap);
+        limelight.init(hardwareMap);
+        limelight.switchPipeline(2);
+        red = true;
+        limelight.start();
 
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
 
-        waitForStart();
-        schedule(autoRoutine());
+        while (!isStarted() && !isStopRequested()) {
+            red = (gamepad1.dpadRightWasPressed() || gamepad2.dpadRightWasPressed()) != red;
+            if (red) limelight.switchPipeline(1);
+            else limelight.switchPipeline(2);
+
+            parkSide = (gamepad1.dpadLeftWasPressed() || gamepad2.dpadLeftWasPressed()) != parkSide;
+            if (parkSide) park = parkR;
+            else park = parkL;
+
+            limelight.update();
+            telemetry.addData("Alliance", red ? "RED" : "BLUE");
+            telemetry.addData("Park Side", parkSide ? "Right" : "Left");
+            limelight.addTelemetry(telemetry);
+            telemetry.update();
+        }
+        if (isStopRequested()) return;
+        schedule(autoRoutineStart());
 
         while (opModeIsActive()) {
             robotPose = follower.pose();
@@ -122,6 +196,11 @@ public class Tip2Auto2 extends LinearOpMode {
             launcher.update();
             launcher.updateShooter(launchVelocity);
             FalconsTeleOpNoTurret.stephenPose = follower.pose();
+
+            if (phase1Done && !phase2Scheduled) {
+                phase2Scheduled = true;
+                schedule(hiveTipped ? autoRoutineHiveTipped() : autoRoutineNoTip());
+            }
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -149,6 +228,14 @@ public class Tip2Auto2 extends LinearOpMode {
 
     public Path shootCorner() {
         return Paths.line(shootCornerStart, shootCorner).linear(shootCornerStart, shootCorner);
+    }
+
+    public Path shootCornerFail() {
+        return Paths.curve(shootCorner,shootCornerFailControl1, shootCornerFail).linear(shootCorner,shootCornerFail);
+    }
+
+    public Path intakeFlower2Fail() {
+        return  Paths.curve(shootCornerFail, intakeFlower2Control1, intakeFlower2).constant(intakeFlower2);
     }
 
     public Path intakeFlower2() {
