@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.race;
@@ -19,15 +20,17 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
+import java.util.function.BooleanSupplier;
+
 @Config
 public class KestrelLauncherNoTurret {
     static DcMotorEx motorLaunch;
     static DcMotorEx motorIntake;
-    public static Servo servoGate;
+    public static Servo servoGate, indicatorLight;
     public static Servo servoLoader;
     public static double launcher_p = 60, launcher_f = 12.2;
     public static double gateOpen = 0.46, gateClosed = 0.64;
-    public static double loaderUp = 0.652, loaderDown = 0.222;
+    public static double loaderUp = 0.652, loaderDown = 0.24;
     public static Pose robotPose = new Pose(0,0);
 
 
@@ -39,6 +42,7 @@ public class KestrelLauncherNoTurret {
         motorLaunch = hwMap.get(DcMotorEx.class, "launch");
         motorIntake = hwMap.get(DcMotorEx.class, "intake");
         servoGate = hwMap.get(Servo.class, "gate");
+        indicatorLight = hwMap.get(Servo.class, "light");
         servoLoader = hwMap.get(Servo.class, "loader");
 
 
@@ -105,6 +109,7 @@ public class KestrelLauncherNoTurret {
     }
     private static LaunchState launchState = LaunchState.IDLE;
 
+    static boolean isDone = false;
     public void updateShooter(double targetVelocity) {
         // For Auto
         switch(launchState) {
@@ -114,17 +119,19 @@ public class KestrelLauncherNoTurret {
                     openGate();
                     setIntake(0);
                     launchState = LaunchState.LAUNCH;
+                    isDone = false;
                 }
                 break;
             case LAUNCH:
                 if (shotsRemaining > 0) {
                     if (Math.abs(targetVelocity - motorLaunch.getVelocity()) < 100) {//) && Math.abs(headingError) < 5) {
-                        if (stateTimer.seconds() < 0.3) {
-                            setIntake(0.6);
+                        if (stateTimer.seconds() < 0.31){
+                            setIntake(0.5);
                         } else {
                             shotsRemaining -= 1;
                             stateTimer.reset();
                         }
+                        isDone = false;
                     }
                 } else {
                     setIntake(0);
@@ -132,13 +139,14 @@ public class KestrelLauncherNoTurret {
                     closeGate();
                     stateTimer.reset();
                     launchState = LaunchState.IDLE;
+                    isDone = true;
                 }
         }
     }
     public static Command shootBalls(int balls) {
         return Command.build()
                 .setStart(() -> shotsRemaining = balls)
-                .setDone(() -> launchState == LaunchState.IDLE);
+                .setDone(() -> isDone);//launchState == LaunchState.IDLE);
     }
 
     public static Command spinUpLauncher = Command.build()
@@ -169,16 +177,24 @@ public class KestrelLauncherNoTurret {
                 .setStart(waitTimer::reset)
                 .setDone(() -> waitTimer.seconds() >= seconds);}
 
-    public static Command waitForTip(KestrelLimelight limelight, double timeout) {
+    /*public static Command waitForTip(KestrelLimelight limelight, double timeout) {
         return race(
                 waitUntil(limelight::isGood),
                 waitMs(timeout*1000)
         );
+    }*/
+
+    public static Command waitForTip(KestrelLimelight limelight, double timeoutSeconds) {
+        final ElapsedTime timer = new ElapsedTime();
+        return Command.build()
+                .setStart(timer::reset)
+                .setDone(() -> limelight.isGood() || timer.seconds() >= timeoutSeconds);
     }
 
     private boolean hiveTipped(KestrelLimelight limelight) {
         return limelight.isGood() /* && your tip condition */;
     }
+
 
 // LAUNCHER
     public static void setLauncher(boolean isShooting) {motorLaunch.setVelocity(isShooting ? targetVelocity : 0);}
@@ -190,12 +206,20 @@ public class KestrelLauncherNoTurret {
 
 // GATE SERVO
 
-
     public static void openGate() {servoGate.setPosition(gateOpen);}
     public static void closeGate() {servoGate.setPosition(gateClosed);}
 
     public static void setGate(boolean open) {servoGate.setPosition(open ? gateOpen : gateClosed);}
     public static void setGate(double pose) {servoGate.setPosition(pose);}
+
+// LIGHT
+
+    public static void setLight(double color) {indicatorLight.setPosition(color);}
+    public static Command setLightColor(double color) {
+        return Command.build()
+                .setStart(() -> setLight(color))
+                .setDone(() -> true);
+    }
 
 // LOADER
     public static void setLoader(boolean down) {servoLoader.setPosition(down ? loaderDown : loaderUp);}

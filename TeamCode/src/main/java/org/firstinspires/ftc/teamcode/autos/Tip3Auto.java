@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.FalconsTeleOpNoTurret;
 import org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Tip2Auto", group = "Autonomous", preselectTeleOp = "FalconsTeleOpNoTurret")
+@Autonomous(name = "Tip3Auto", group = "Autonomous", preselectTeleOp = "FalconsTeleOpNoTurret")
 public class Tip3Auto extends LinearOpMode {
 
     private Follower follower;
@@ -36,73 +36,80 @@ public class Tip3Auto extends LinearOpMode {
 
     // POSES
     private final Pose start = poseFactory.of(40.0282, 8.9983, 270);
-    private final Pose shoot1 = poseFactory.of(42.8657, 16.0952, 250);
-    private final Pose intakeFlower2 = poseFactory.of(14, 45.4, 180);
+    private final Pose shoot1 = poseFactory.of(42.8657, 12.0952, 263);
+    private final Pose intakeFlower2 = poseFactory.of(14.2, 45.4, 180);
     private final Pose intakeFlower2Control1 = poseFactory.of(32.014, 45.1247, 0);
     private final Pose intakeFlower2Segment1Start = poseFactory.of(14, 45.4, 250);
     private final Pose intakeFlower2Segment1End = poseFactory.of(14, 45.4, 180);
     private final Pose intakeFlower2Segment2Heading = poseFactory.of(14, 45.4, 180);
-    private final Pose shootFlower2 = poseFactory.of(49.6157, 120.2663, 106);
+    private final Pose shootFlower2 = poseFactory.of(58, 128, 90);
     private final Pose shootFlower2Control1 = poseFactory.of(41.8468, 50.5107, 0);
     private final Pose shootFlower2Control2 = poseFactory.of(5.5297, 96.9724, 0);
     private final Pose shootFlower2Segment1Start = poseFactory.of(49.6157, 120.2663, 180);
     private final Pose shootFlower2Segment1End = poseFactory.of(49.6157, 120.2663, 90);
     private final Pose shootFlower2Segment3Start = poseFactory.of(49.6157, 120.2663, 70);
     private final Pose shootFlower2Segment3End = poseFactory.of(49.6157, 120.2663, 106);
-    private final Pose intakeFlower1 = poseFactory.of(46, 127, 90);
-    private final Pose shootFlower1Start = poseFactory.of(46, 127, 90);
-    private final Pose shootFlower1 = poseFactory.of(43.8436, 120.3326, 113);
+    private final Pose intakeFlower1 = poseFactory.of(46, 128, 90);
+    private final Pose intakeFlower1Control1 = poseFactory.of(53.6056, 117, 0);
+    private final Pose shootFlower1Start = poseFactory.of(46, 128, 90);
+    private final Pose shootFlower1 = poseFactory.of(30.4673, 127.7196, 127);
+    private final Pose shootFlower1Control1 = poseFactory.of(38.0519, 114, 0);
     private final Pose intakePreload = poseFactory.of(10.1816, 73.7967, 180);
-    private final Pose intakePreloadControl1 = poseFactory.of(24.7036, 71.0837, 0);
+    private final Pose intakePreloadControl1 = poseFactory.of(30, 71.0837, 0);
     private final Pose intakePreloadSegment1Start = poseFactory.of(10.1816, 73.7967, 113);
     private final Pose intakePreloadSegment1End = poseFactory.of(10.1816, 73.7967, 180);
     private final Pose intakePreloadSegment2Heading = poseFactory.of(10.1816, 73.7967, 180);
     private final Pose shootPreloadStart = poseFactory.of(10.1816, 73.7967, 180);
     private final Pose shootPreload = poseFactory.of(29.1641, 21.3813, 235);
-    private final Pose intakeCorner = poseFactory.of(11.8946, 7.2936, 180);
-    private final Pose intakeCornerControl1 = poseFactory.of(32.4134, 3.9978, 0);
-    private final Pose shootCornerStart = poseFactory.of(11.8946, 7.2936, 180);
-    private final Pose shootCorner = poseFactory.of(26.2324, 18.6834, 235);
+    private final Pose intakeCorner = poseFactory.of(13.1207, 7.2939, 180);
+    private final Pose intakeCornerControl1 = poseFactory.of(33.4947, 5.5479, 0);
+    private final Pose shootCornerStart = poseFactory.of(12.8207, 6.7939, 180);
+    private final Pose shootCorner = shootPreload;//poseFactory.of(29.6892, 22.0307, 230);
     private final Pose park = poseFactory.of(11.4855, 93.955, -78.9152);
 
     // Autonomous routine
 
-    double launchVelocity = 2000;
+    double launchVelocity = 2020;
     public Command autoRoutine() {
         return sequential(
                 follow(follower, shoot1())
-                        .with(spinUpLauncher(launchVelocity))
-                        .then(wait67(0.1)),
+                        .with(spinUpLauncher(launchVelocity)),
                 shootBalls(4),
 
                 follow(follower, intakeFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(lowerLoader)
                         .with(setIntakePower(1))
-                        .then(wait67(2)),
+                        .then(wait67(1.7)),
                 follow(follower, shootFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
-                        .with(spinUpLauncher(launchVelocity)),
+                        .with(spinUpLauncher(launchVelocity))
+                        .with(raiseLoader),
                 shootBalls(4),
 
                 follow(follower, intakeFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(setIntakePower(1))
-                        .then(wait67(2)),
+                        .with(lowerLoader)
+                        .then(wait67(1.7)),
                 follow(follower, shootFlower1().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(raiseLoader)
-                        .with(spinUpLauncher(launchVelocity)),
+                        .with(spinUpLauncher(launchVelocity))
+                        .then(wait67(0.3)),
                 shootBalls(4),
 
                 follow(follower, intakePreload().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(setIntakePower(1))
-                        .then(wait67(2)),
+                        .then(wait67(0.2)),
                 follow(follower, shootPreload().with(foresightConfig.maxPathSpeed.at(1.0)))
-                        .with(spinUpLauncher(launchVelocity)),
+                        .with(spinUpLauncher(launchVelocity))
+                        .then(wait67(0.3)),
                 shootBalls(4),
 
-                follow(follower, intakeCorner().with(foresightConfig.maxPathSpeed.at(1.0)))
+                follow(follower, intakeCorner().with(foresightConfig.maxPathSpeed.at(0.8)))
+                        .with(lowerLoader)
                         .with(setIntakePower(1))
-                        .then(wait67(2)),
+                        .then(wait67(1.7)),
                 follow(follower, shootCorner().with(foresightConfig.maxPathSpeed.at(1.0)))
-                        .with(spinUpLauncher(launchVelocity)),
+                        .with(spinUpLauncher(launchVelocity))
+                        .then(wait67(0.3)),
                 shootBalls(4),
 
                 follow(follower, park())
@@ -160,11 +167,11 @@ public class Tip3Auto extends LinearOpMode {
     }
 
     public Path intakeFlower1() {
-        return Paths.line(shootFlower2, intakeFlower1).constant(intakeFlower1);
+        return Paths.curve(shootFlower2, intakeFlower1Control1, intakeFlower1).constant(intakeFlower1);
     }
 
     public Path shootFlower1() {
-        return Paths.line(shootFlower1Start, shootFlower1).linear(shootFlower1Start, shootFlower1);
+        return Paths.curve(shootFlower1Start, shootFlower1Control1, shootFlower1).linear(shootFlower1Start, shootFlower1);
     }
 
     public Path intakePreload() {

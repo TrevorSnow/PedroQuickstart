@@ -56,11 +56,8 @@ public class Tip2Auto extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, shoot1())
-                        .with(spinUpLauncher(launchVelocity))
-                        .then(wait67(0.1)),
+                        .with(spinUpLauncher(launchVelocity)),
                 shootBalls(4),
-
-                //follow(follower, park2())
 
                 follow(follower, intakeFlower2().with(foresightConfig.maxPathSpeed.at(1.0)))
                         .with(lowerLoader)

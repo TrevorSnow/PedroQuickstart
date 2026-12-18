@@ -7,6 +7,7 @@ import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setGate;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setIntake;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setLauncher;
+import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setLight;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.setLoader;
 import static org.firstinspires.ftc.teamcode.mechanisms.KestrelLauncherNoTurret.targetVelocity;
 
@@ -37,14 +38,13 @@ public class FalconsTeleOpNoTurret extends OpMode {
     Follower follower;
     KestrelLauncherNoTurret launcher;
     HeadingPIDF headingPIDF;
-    Servo indicatorLight;
     KestrelLimelight limelight;
     ElapsedTime highCurrentTimer = new ElapsedTime();
     public static boolean red, driveOnHold = false;
     public static double
-            heading_p = 0.0130, heading_i = 0.00, heading_d = 0.00153, heading_f = 0.04,
+            heading_p = 0.0130, heading_i = 0.00, heading_d = 0.00153, heading_f = 0.06,
             closeVelocity = 2000, farVelocity = 2400;
-    public static Pose stephenPose = new Pose(38.431, 8.3993, Math.toRadians(270)), resetPose = new Pose(40.5, 10.9993, Math.toRadians(270));
+    public static Pose stephenPose = new Pose(38.431, 8.3993, Math.toRadians(270)), resetPoseR = new Pose(8.01, 9.64, Math.toRadians(270)), resetPoseL = new Pose(8.01, 132.33, Math.toRadians(90));
     //double[] stepSizes = {1.0, 0.1, 0.01, 0.001, 0.0001};
     //int stepIndex;
     double angularVelocity = 0;
@@ -63,7 +63,6 @@ public class FalconsTeleOpNoTurret extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         launcher = new KestrelLauncherNoTurret();
-        indicatorLight = hardwareMap.get(Servo.class, "light");
         limelight = new KestrelLimelight();
         limelight.init(hardwareMap, 1);
 
@@ -88,8 +87,11 @@ public class FalconsTeleOpNoTurret extends OpMode {
             launcher.update();
             limelight.update();
             headingPIDF.setCoefficients(new PIDFCoefficients(heading_p, heading_i, heading_d, heading_f));
-            if (gamepad1.dpadUpWasPressed()) {
-               follower.setPose(resetPose);
+            if (gamepad1.dpadLeftWasPressed() || gamepad2.dpadLeftWasPressed()) {
+               follower.setPose(resetPoseL);
+            }
+            if (gamepad1.dpadRightWasPressed() || gamepad2.dpadRightWasPressed()) {
+                follower.setPose(resetPoseR);
             }
 
             /*if (gamepad1.yWasPressed()) {
@@ -122,8 +124,9 @@ public class FalconsTeleOpNoTurret extends OpMode {
 
         // DRIVING
             if (gamepad1.left_trigger_pressed){
-                if (!limelight.isGood()) angularVelocity = headingPIDF.calculate(headingError);
-                else angularVelocity = headingPIDF.calculate(-limelight.getTx()); // TODO Add offset
+                //if (!limelight.isGood())
+                    angularVelocity = headingPIDF.calculate(headingError);
+                //else angularVelocity = headingPIDF.calculate(-limelight.getTx()); // TODO Add offset
             } else if (gamepad1.x) {
                 angularVelocity = headingPIDF.calculate(determineRotationDirection(Math.toDegrees(stephenPose.heading()), targetF.id * 90.0-90));
             } else {
@@ -133,7 +136,7 @@ public class FalconsTeleOpNoTurret extends OpMode {
                 headingPIDF.reset();
             }
 
-            driveOnHold = gamepad1.dpadLeftWasPressed() != driveOnHold;
+            driveOnHold = gamepad1.dpadUpWasPressed() != driveOnHold;
 
             if (driveOnHold) {
                 ManualDrive.driveOrHold(
@@ -156,6 +159,7 @@ public class FalconsTeleOpNoTurret extends OpMode {
         // LAUNCHER STUFF
             //red = (gamepad1.dpadDownWasPressed() || gamepad2.dpadDownWasPressed()) != red;
             // isShooting = (gamepad1.yWasPressed() || gamepad2.yWasPressed()) != isShooting;
+
 
         // INTAKE
             setGate(gamepad1.right_trigger_pressed || gamepad2.right_trigger_pressed || gamepad2.right_bumper);
@@ -187,11 +191,11 @@ public class FalconsTeleOpNoTurret extends OpMode {
             }
             lastRB = rb;
 
-            if (imSoFull && intakePower > 0) {
-                intakePower = 0;
-                indicatorLight.setPosition(0.28);
+            if (imSoFull) {
+                if (intakePower > 0) {intakePower = 0;}
+                setLight(0.28);
             } else {
-                indicatorLight.setPosition(0.26);
+                setLight(0.26);
             }
             setIntake(intakePower);
 
